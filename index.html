@@ -199,7 +199,7 @@ async function startReview(){
 async function login(){
  R.lerr="";
  const{data,error}=await sb.auth.signInWithPassword({email:$("#em").value.trim(),password:$("#pw").value});
- if(error){R.lerr="Sign-in failed. Check your email and password.";return renderRv()}
+ if(error){R.lerr="Sign-in failed. Check your email and password."+error.message;return renderRv()}
  R.user=data.user;await load();renderRv();
 }
 async function logout(){await sb.auth.signOut();R.user=null;R.list=[];R.loaded=false;R.sel=null;renderRv()}

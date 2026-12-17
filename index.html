@@ -102,7 +102,7 @@ async function submit(){
   const{error}=await sb.from("submissions").insert({company:S.a[0],founder:S.a[1],email:S.a[2],answers:S.a,scores:sc,overall:avg(sc)});
   if(error)throw error;
   S.done=true;
- }catch(e){S.err="We couldn’t submit your responses. Check your connection and try again."}
+ }catch(e){S.err="We couldn’t submit your responses. Check your connection and try again."+(e.message||e)}
  S.busy=false;render();
 }
 

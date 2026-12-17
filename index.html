@@ -186,7 +186,7 @@ function renderRv(){
 
 async function load(){
  const{data,error}=await sb.from("submissions").select("*").order("created_at",{ascending:false});
- if(error){R.err="Couldn’t load submissions. Check that you ran the setup SQL.";return}
+ if(error){R.err="Couldn’t load submissions. Check that you ran the setup SQL."+error.message;return}
  R.list=data.map(d=>({...d,ts:new Date(d.created_at).getTime()}));R.loaded=true;R.err="";
 }
 async function startReview(){

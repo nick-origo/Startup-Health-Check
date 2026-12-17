@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Startup Due Diligence</title>
+<meta name="claude:search" content="An interactive venture capital due diligence questionnaire. Startup founders answer questions about team, idea, market, product, traction, go-to-market, business model and funding. Reviewers see a radar chart of eight scored dimensions plus an AI-written analysis of founders, company, idea and potential. Similar to an investor screening form or startup scorecard.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f7f6f3;--card:#fff;--ink:#1d1c1a;--mut:#6b6862;--line:#e3e0d9;--ac:#3b5bdb;--acs:#e7ecff;--ok:#2b8a3e;--warn:#e67700;--bad:#c92a2a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151515;--card:#1f1f1e;--ink:#eeece8;--mut:#a09d96;--line:#33322f;--ac:#8fa6ff;--acs:#252b45;--ok:#69db7c;--warn:#ffa94d;--bad:#ff8787;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#151515;--card:#1f1f1e;--ink:#eeece8;--mut:#a09d96;--line:#33322f;--ac:#8fa6ff;--acs:#252b45;--ok:#69db7c;--warn:#ffa94d;--bad:#ff8787;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+nav{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+nav button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:999px;cursor:pointer;font:inherit;font-size:14px}
+nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:16px}
+h1,h2,h3{line-height:1.25;margin:0 0 10px}h2{font-size:22px}h3{font-size:17px;margin-top:18px}
+p{margin:0 0 10px}.m{color:var(--mut);font-size:14px}
+.bar{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin-bottom:18px}.bar i{display:block;height:100%;background:var(--ac)}
+.tag{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ac);font-weight:600;margin-bottom:6px}
+.opt{display:block;width:100%;text-align:left;margin:0 0 8px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.opt.on{border-color:var(--ac);background:var(--acs)}
+textarea,input[type=text]{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+.row{display:flex;justify-content:space-between;gap:8px;margin-top:18px}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:11px 20px;font:inherit;cursor:pointer}.btn:disabled{opacity:.4;cursor:default}
+.ghost{background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:10px 16px;font:inherit;cursor:pointer}
+.err{color:var(--bad);font-size:14px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 16px;margin-bottom:8px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.badge{font-weight:700;padding:4px 10px;border-radius:999px;background:var(--acs);color:var(--ac);white-space:nowrap}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:700px){.grid{grid-template-columns:1fr}}
+.big{font-size:44px;font-weight:700;line-height:1}
+.dim{display:flex;align-items:center;gap:8px;font-size:14px;margin:7px 0}.dim span:first-child{width:120px}.dim .bar{flex:1;margin:0}.dim b{width:30px;text-align:right}
+svg text{fill:var(--ink);font:12px system-ui,sans-serif}
+.an h3{color:var(--ac)}.an ul{margin:0 0 10px;padding-left:20px}
+details summary{cursor:pointer;font-weight:600}details p{font-size:14px}
+</style></head><body><div id="app"></div>
+<script>
+const D=["Team","Problem & Idea","Market","Product","Traction","Go-to-Market","Business Model","Funding & Risk"];
+const Q=[
+{d:-1,t:'o',q:"What is your company’s name?"},
+{d:-1,t:'o',q:"Your name and role?"},
+{d:-1,t:'o',q:"Best email to reach you?"},
+{d:0,t:'s',q:"Who is on the founding team?",o:["Solo founder, part-time","Solo founder, full-time","2+ founders, some part-time","2–4 full-time founders","2–4 full-time founders with complementary skills (e.g. technical + business)"]},
+{d:0,t:'s',q:"How much relevant domain experience does the team have?",o:["None","Adjacent industry experience","A few years in the domain","Deep expertise (5+ years)","Deep expertise plus a prior exit or notable success"]},
+{d:0,t:'x',q:"Why are you the right team to build this? Share backgrounds and any prior startups."},
+{d:1,t:'x',q:"In one or two sentences: what does your company do, and for whom?"},
+{d:1,t:'s',q:"How painful is the problem for your customers?",o:["Nice-to-have","Mild annoyance","Real problem, workarounds exist","Urgent and budgeted","Mission-critical; customers actively seek solutions"]},
+{d:1,t:'s',q:"How many potential customers have you interviewed?",o:["None","1–10","11–30","31–100","100+"]},
+{d:2,t:'s',q:"What is your estimated total addressable market?",o:["Under $100M","$100M–$500M","$500M–$1B","$1B–$10B","Over $10B"]},
+{d:2,t:'s',q:"How fast is your market growing?",o:["Shrinking","Flat","Under 10% a year","10–25% a year","Over 25% a year"]},
+{d:2,t:'x',q:"Who are your top competitors, and how will you win against them?"},
+{d:3,t:'s',q:"What stage is your product at?",o:["Idea only","Prototype or mockups","MVP in testing","Launched with early users","Launched and iterating on strong usage"]},
+{d:3,t:'s',q:"How differentiated is your solution?",o:["Similar to many competitors","Slightly better","Clearly better on a key dimension","10x better on a key dimension","Unique and defensible (IP, data, network effects)"]},
+{d:4,t:'s',q:"What is your monthly recurring revenue?",o:["None","Under $5K","$5K–$25K","$25K–$100K","Over $100K"]},
+{d:4,t:'s',q:"What is your month-over-month growth over the last 3 months?",o:["None or negative","1–5%","5–10%","10–20%","Over 20%"]},
+{d:4,t:'s',q:"How are customer retention and engagement?",o:["No data yet","Poor","Mixed","Good","Excellent, with strong cohorts"]},
+{d:4,t:'x',q:"Share notable customers, pilots, LOIs or milestones so far."},
+{d:5,t:'s',q:"How far along is your customer acquisition strategy?",o:["Not defined","Defined but untested","One channel tested","Several channels tested, one repeatable","Repeatable, scalable channels with proven CAC"]},
+{d:5,t:'s',q:"Do you know your customer acquisition cost (CAC)?",o:["No","Rough guess","Measured early","Measured; payback under 18 months","Measured; payback under 12 months"]},
+{d:5,t:'x',q:"Describe your go-to-market strategy and ideal customer profile."},
+{d:6,t:'s',q:"How validated is your revenue model?",o:["Undefined","Defined but untested","Tested with a few customers","Validated with paying customers","Validated, with expansion revenue"]},
+{d:6,t:'s',q:"What is your gross margin?",o:["Negative or unknown","Under 30%","30–50%","50–70%","Over 70%"]},
+{d:6,t:'s',q:"What is your LTV to CAC ratio?",o:["Unknown","Below 1","1–3","3–5","Above 5"]},
+{d:7,t:'s',q:"How much runway do you have?",o:["Under 3 months","3–6 months","6–12 months","12–18 months","18+ months"]},
+{d:7,t:'s',q:"How exposed are you to regulatory, legal or IP risk?",o:["High, unmitigated","High, partly mitigated","Moderate","Low","Minimal, or IP protected"]},
+{d:7,t:'x',q:"How much are you raising, and what milestones will it fund?"},
+{d:7,t:'x',q:"What are the biggest risks to your business, and how will you mitigate them?"}
+];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cap=n=>window.claude?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+const route=()=>location.hash==="#review"?"review":"apply";
+let S={i:-1,a:{},done:false,busy:false,err:""},R={list:[],sel:null,err:"",loaded:false,started:false,an:{},gen:false,aerr:""};
+
+function scores(a){return D.map((_,d)=>{const v=Q.map((q,i)=>q.d==d&&q.t=='s'&&a[i]!==undefined?a[i]+1:null).filter(x=>x!=null);return v.length?+(v.reduce((s,x)=>s+x,0)/v.length*2).toFixed(1):0})}
+const avg=a=>+(a.reduce((s,x)=>s+x,0)/a.length).toFixed(1);
+const tier=v=>v>=7.5?"Strong":v>=5.5?"Promising":v>=4?"Early":"High risk";
+const ans=(a,i)=>{const q=Q[i],v=a[i];return v===undefined?"(no answer)":q.t=='s'?q.o[v]:v};
+
+function nav(r){return `<nav><button class="${r=='apply'?'on':''}" data-act="go" data-to="apply">Founder questionnaire</button><button class="${r=='review'?'on':''}" data-act="go" data-to="review">Review dashboard</button></nav>`}
+const card=h=>`<div class="card">${h}</div>`;
+function ok(){const v=S.a[S.i],q=Q[S.i];if(v===undefined||String(v).trim()==="")return false;return S.i!==2||/\S+@\S+/.test(v)}
+
+function intake(){
+ const n=Q.length;
+ if(S.done)return card(`<h2>Thank you!</h2><p>Your information has been submitted. We will review the results and be in touch.</p>`);
+ if(S.i<0)return card(`<h2>Startup due diligence</h2><p>This short interview covers the questions investors typically ask: your team, idea, market, product, traction, go-to-market, business model and funding. It takes about 10 minutes.</p><p class="m">Answer as candidly as you can. Specific numbers help us evaluate you fairly.</p><div class="row"><span></span><button class="btn" data-act="start">Get started</button></div>`);
+ if(S.i>=n)return card(`<h2>Ready to submit</h2><p>You’ve answered all ${n} questions. Submit your responses for review, or go back to change anything.</p>${S.err?`<p class="err">${esc(S.err)}</p>`:""}<div class="row"><button class="ghost" data-act="back">Back</button><button class="btn" data-act="submit" ${S.busy?"disabled":""}>${S.busy?"Submitting…":"Submit"}</button></div>`);
+ const q=Q[S.i],v=S.a[S.i];
+ let inp=q.t=='s'?q.o.map((o,k)=>`<button class="opt ${v===k?'on':''}" data-act="pick" data-k="${k}">${esc(o)}</button>`).join(""):q.t=='x'?`<textarea id="inp" rows="5" placeholder="Type your answer…">${esc(v||"")}</textarea>`:`<input id="inp" type="text" value="${esc(v||"")}">`;
+ return card(`<div class="bar"><i style="width:${(S.i+1)/n*100}%"></i></div><div class="tag">${q.d<0?"About you":D[q.d]} · ${S.i+1}/${n}</div><h2>${esc(q.q)}</h2>${inp}<div class="row"><button class="ghost" data-act="back">Back</button><button class="btn" data-act="next" ${ok()?"":"disabled"}>Next</button></div>`);
+}
+
+async function submit(){
+ S.busy=true;S.err="";render();
+ try{
+  const db=await cap("db");if(!db)throw new Error("db");
+  const u=await cap("user");if(!u)throw new Error("user");const sc=scores(S.a),id=await u.id();
+  await db.doc("submissions/"+id).set({company:S.a[0],founder:S.a[1],email:S.a[2],answers:S.a,scores:sc,overall:avg(sc),ts:Date.now()});
+  S.done=true;
+ }catch(e){S.err="We couldn’t submit your responses. Please make sure you’re signed in and try again."}
+ S.busy=false;render();
+}
+
+function radar(sc){
+ const c=180,r=120,n=D.length,pt=(i,v)=>{const a=-Math.PI/2+2*Math.PI*i/n;return[c+r*v/10*Math.cos(a),c+r*v/10*Math.sin(a)]};
+ let g=[2,4,6,8,10].map(l=>`<polygon points="${D.map((_,i)=>pt(i,l).join(",")).join(" ")}" fill="none" stroke="var(--line)"/>`).join("");
+ g+=D.map((_,i)=>`<line x1="${c}" y1="${c}" x2="${pt(i,10)[0]}" y2="${pt(i,10)[1]}" stroke="var(--line)"/>`).join("");
+ g+=`<polygon points="${sc.map((v,i)=>pt(i,v).join(",")).join(" ")}" fill="var(--ac)" fill-opacity=".25" stroke="var(--ac)" stroke-width="2"/>`;
+ g+=sc.map((v,i)=>`<circle cx="${pt(i,v)[0]}" cy="${pt(i,v)[1]}" r="3.5" fill="var(--ac)"/>`).join("");
+ g+=D.map((l,i)=>{const[x,y]=pt(i,11.8);return`<text x="${x}" y="${y+4}" text-anchor="${x<c-5?'end':x>c+5?'start':'middle'}">${esc(l)}</text>`}).join("");
+ return `<svg viewBox="-50 0 460 360" width="100%" role="img" aria-label="Radar chart of startup scores">${g}</svg>`;
+}
+
+function analysisHtml(t){
+ let h="",ul=false;
+ for(const l of t.split("\n")){const s=l.replace(/\*\*/g,"").trim();
+  if(s.startsWith("- ")){if(!ul){h+="<ul>";ul=true}h+=`<li>${esc(s.slice(2))}</li>`;continue}
+  if(ul){h+="</ul>";ul=false}
+  if(s.startsWith("#"))h+=`<h3>${esc(s.replace(/^#+\s*/,""))}</h3>`;else if(s)h+=`<p>${esc(s)}</p>`}
+ return h+(ul?"</ul>":"");
+}
+
+function listView(){
+ if(R.err)return card(`<p class="err">${esc(R.err)}</p>`);
+ if(!R.loaded)return card(`<p class="m">Loading submissions…</p>`);
+ if(!R.list.length)return card(`<h2>No submissions yet</h2><p class="m">Completed questionnaires will appear here.</p>`);
+ return `<h2>Submissions (${R.list.length})</h2>`+R.list.map(x=>`<button class="item" data-act="sel" data-id="${esc(x.id)}"><span><b>${esc(x.company)}</b><br><span class="m">${esc(x.founder)} · ${new Date(x.ts).toLocaleDateString()}</span></span><span class="badge">${x.overall} · ${tier(x.overall)}</span></button>`).join("");
+}
+
+function detailView(x){
+ const bars=D.map((l,i)=>`<div class="dim"><span>${esc(l)}</span><div class="bar"><i style="width:${x.scores[i]*10}%"></i></div><b>${x.scores[i]}</b></div>`).join("");
+ const at=R.an[x.id],an=at?`<div class="an">${analysisHtml(at)}</div>`:`<p class="m">No analysis yet. Generate one from the founder’s answers and scores.</p>`;
+ return `<button class="ghost" data-act="list">← All submissions</button>
+ <h2 style="margin-top:16px">${esc(x.company)}</h2><p class="m">${esc(x.founder)} · ${esc(x.email)} · ${new Date(x.ts).toLocaleDateString()}</p>
+ <div class="grid"><div class="card">${radar(x.scores)}</div><div class="card"><div class="big">${x.overall}<span class="m" style="font-size:16px"> / 10</span></div><p><span class="badge">${tier(x.overall)}</span></p>${bars}</div></div>
+ <div class="card"><h2>Analysis</h2>${an}${R.aerr?`<p class="err">${esc(R.aerr)}</p>`:""}<button class="btn" data-act="gen" ${R.gen?"disabled":""}>${R.gen?"Analyzing…":at?"Regenerate analysis":"Generate analysis"}</button></div>
+ <details class="card"><summary>Full answers</summary>${Q.map((q,i)=>`<p><b>${esc(q.q)}</b><br>${esc(ans(x.answers,i))}</p>`).join("")}</details>`;
+}
+
+function renderRv(){
+ const m=$("#main");if(!m||route()!="review")return;
+ const x=R.sel&&R.list.find(y=>y.id===R.sel);
+ m.innerHTML=x?detailView(x):listView();
+}
+
+async function startReview(){
+ if(R.started)return;R.started=true;
+ const db=await cap("db");
+ if(!db){R.err="Sign in to view submissions.";return renderRv()}
+ const t=setTimeout(()=>{if(!R.loaded){R.err="Loading is taking longer than expected.";renderRv()}},10000);
+ db.collection("submissions").orderBy("ts","desc").onSnapshot(s=>{clearTimeout(t);R.loaded=true;R.err="";R.list=s.docs.map(d=>({id:d.id,...d.data()}));renderRv()},()=>{clearTimeout(t);R.err="Only the owner and editors can view submissions.";renderRv()});
+ db.collection("analyses").onSnapshot(s=>{R.an={};s.docs.forEach(d=>R.an[d.id]=d.data().text);renderRv()},()=>{});
+}
+
+async function gen(){
+ const x=R.list.find(y=>y.id===R.sel);if(!x)return;
+ R.gen=true;R.aerr="";renderRv();
+ try{
+  const sample=await cap("sample");if(!sample)throw new Error("na");
+  const p=`You are a venture capital analyst reviewing a startup due diligence submission. Answers are self-reported and unverified; point out gaps and inconsistencies. Write plain text only: headings on lines starting with "## " and bullets starting with "- ", no other markdown. Use these sections in order: ## Founders, ## Company, ## Idea & Market, ## Potential to Succeed, ## Key Risks, ## Recommended Next Steps, ## Verdict (end with exactly one of: Pass, Watch, Take a meeting, Prioritize). Be specific, quote their facts, about 700 words.\n\nScores out of 10: ${D.map((l,i)=>l+" "+x.scores[i]).join("; ")}; overall ${x.overall}.\n\nAnswers:\n${Q.map((q,i)=>q.q+"\n"+ans(x.answers,i)).join("\n\n")}`;
+  const r=await sample(p,{modelTier:"complex",cache:false});
+  R.an[x.id]=r.text;
+  try{const db=await cap("db");await db.doc("analyses/"+x.id).set({text:r.text})}catch(e){R.aerr="Analysis generated but could not be saved."}
+ }catch(e){R.aerr="Couldn’t generate the analysis. Please try again."}
+ R.gen=false;renderRv();
+}
+
+function render(){
+ const r=route();
+ $("#app").innerHTML=nav(r)+`<main id="main">${r=="apply"?intake():""}</main>`;
+ if(r=="review"){startReview();renderRv()}
+}
+
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-act]");if(!b)return;
+ const a=b.dataset.act;
+ if(a=="go"){const same=route()==b.dataset.to;location.hash=b.dataset.to=="review"?"#review":"#apply";if(same)render();return}
+ if(a=="start")S.i=0;else if(a=="next"&&ok())S.i++;else if(a=="back")S.i--;
+ else if(a=="pick")S.a[S.i]=+b.dataset.k;
+ else if(a=="submit")return submit();
+ else if(a=="sel")R.sel=b.dataset.id;else if(a=="list"){R.sel=null;R.aerr=""}
+ else if(a=="gen")return gen();
+ render();
+});
+document.addEventListener("input",e=>{if(e.target.id=="inp"){S.a[S.i]=e.target.value;const n=$("[data-act=next]");if(n)n.disabled=!ok()}});
+window.addEventListener("hashchange",render);
+render();
+</script></body></html>
